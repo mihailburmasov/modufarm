@@ -304,7 +304,7 @@ $priceAttrs = fn(array $x) => ' data-price="' . ($x['price'] ?? '') . '" data-fi
           </fieldset>
 
           <fieldset class="calc__group">
-            <legend class="calc__legend"><span>2</span>Каркас и покрытие</legend>
+            <legend class="calc__legend"><span>2</span>Базовый комплект: каркас, покрытие и приводы</legend>
             <div class="calc__opts">
               <div class="opt opt--fixed" data-calc-frame data-title="<?= esc($cc['frame']['title']) ?>"<?= $priceAttrs($cc['frame']) ?>>
                 <span class="opt__mark"><svg class="ic"><use href="#i-check"/></svg></span>
@@ -313,16 +313,34 @@ $priceAttrs = fn(array $x) => ' data-price="' . ($x['price'] ?? '') . '" data-fi
 <?php foreach ($cc['covers'] as $i => $x): ?>
               <label class="opt"><input type="radio" name="calc-cover" value="<?= $i ?>" data-title="<?= esc($x['title']) ?>"<?= $priceAttrs($x) ?><?= $i === 0 ? ' checked' : '' ?>><span class="opt__mark opt__mark--radio"></span><span class="opt__body"><b><?= esc($x['title']) ?></b><?php if ($x['text'] !== ''): ?><span><?= esc($x['text']) ?></span><?php endif ?><i><?= esc(calc_price($x)) ?></i></span></label>
 <?php endforeach ?>
+<?php
+$drive = []; $plants = []; $systems = [];
+foreach ($cc['options'] as $i => $x) {
+    $title = mb_strtolower($x['title']);
+    if (str_contains($title, 'привод фрамуг')) $drive[] = [$i, $x];
+    elseif (str_contains($title, 'лимон') || str_contains($title, 'олив') || str_contains($title, 'папай') || str_contains($title, 'питахай')) $plants[] = [$i, $x];
+    else $systems[] = [$i, $x];
+}
+$calcOption = static function (int $i, array $x) use ($priceAttrs): void { ?>
+              <label class="opt"><input type="checkbox" name="calc-opt" value="<?= $i ?>" data-title="<?= esc($x['title']) ?>"<?= $priceAttrs($x) ?><?= !empty($x['on']) ? ' checked' : '' ?>><span class="opt__mark"><svg class="ic"><use href="#i-check"/></svg></span><span class="opt__body"><b><?= esc($x['title']) ?></b><?php if ($x['text'] !== ''): ?><span><?= esc($x['text']) ?></span><?php endif ?><i><?= esc(calc_price($x)) ?></i></span></label>
+<?php }; ?>
+<?php foreach ($drive as [$i, $x]) $calcOption($i, $x); ?>
             </div>
           </fieldset>
-<?php if ($cc['options']): ?>
-
+<?php if ($systems): ?>
           <fieldset class="calc__group">
-            <legend class="calc__legend"><span>3</span>Системы</legend>
+            <legend class="calc__legend"><span>3</span>Дополнительные системы и работы</legend>
             <div class="calc__opts calc__opts--2">
-<?php foreach ($cc['options'] as $i => $x): ?>
-              <label class="opt"><input type="checkbox" name="calc-opt" value="<?= $i ?>" data-title="<?= esc($x['title']) ?>"<?= $priceAttrs($x) ?><?= !empty($x['on']) ? ' checked' : '' ?>><span class="opt__mark"><svg class="ic"><use href="#i-check"/></svg></span><span class="opt__body"><b><?= esc($x['title']) ?></b><?php if ($x['text'] !== ''): ?><span><?= esc($x['text']) ?></span><?php endif ?><i><?= esc(calc_price($x)) ?></i></span></label>
-<?php endforeach ?>
+<?php foreach ($systems as [$i, $x]) $calcOption($i, $x); ?>
+            </div>
+          </fieldset>
+<?php endif ?>
+<?php if ($plants): ?>
+          <fieldset class="calc__group">
+            <legend class="calc__legend"><span>4</span>Растения</legend>
+            <p class="note">Посадочный материал рассчитывается отдельно от базового комплекта.</p>
+            <div class="calc__opts calc__opts--2">
+<?php foreach ($plants as [$i, $x]) $calcOption($i, $x); ?>
             </div>
           </fieldset>
 <?php endif ?>

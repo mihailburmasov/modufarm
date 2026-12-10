@@ -81,6 +81,17 @@ function page_gardens(): void
     if (page_on('sady')) section_page('sady', 'sady', S::$site['gardensPage']['meta'], 'section/gardens', '/sady.html');
 }
 
+// Страница доступна по прямому адресу: нет в меню и карте сайта, закрыта от индексации.
+function page_investor(): void
+{
+    inner_page('investor-brief-7b6d2.html', [
+        'title' => 'Инвесторам — роботизированный тепличный комплекс Mittrobot',
+        'noindex' => true,
+        'headerContacts' => true,
+        'footerFull' => true,
+    ]);
+}
+
 function inner_page(string $file, array $o): void
 {
     $o += ['description' => '', 'noindex' => false, 'edit' => '', 'headerContacts' => true, 'footerFull' => true];

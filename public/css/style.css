@@ -279,6 +279,46 @@ p { margin: 0; }
 .thanks h1 { font: 600 clamp(30px, 3.4vw, 44px)/1.1 var(--f-head); letter-spacing: -.03em; }
 .thanks p { margin: 18px 0 32px; color: var(--c-muted); font-size: 18px; }
 
+/* Страница по прямой ссылке для инвесторов */
+.investor { max-width: 1160px; }
+.investor__intro { max-width: 900px; padding: 18px 0 76px; }
+.investor__intro h1 { max-width: 850px; margin: 16px 0 24px; font: 600 clamp(38px, 5vw, 72px)/1.04 var(--f-head); letter-spacing: -.04em; text-wrap: balance; }
+.investor__lead { max-width: 790px; font-size: clamp(17px, 1.8vw, 21px); line-height: 1.55; color: var(--c-muted); }
+.investor__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin-top: 30px; }
+.investor__phone { font-weight: 600; }
+.investor__section { padding: 68px 0; border-top: 1px solid var(--c-line); }
+.investor__heading h2 { margin: 12px 0 28px; font: 600 clamp(30px, 3.2vw, 44px)/1.12 var(--f-head); letter-spacing: -.03em; }
+.investor__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.investor__grid article { padding-top: 22px; border-top: 2px solid var(--c-green); }
+.investor__grid article span { color: var(--c-green); font-weight: 700; }
+.investor__grid h3 { margin: 16px 0 10px; font: 600 23px/1.2 var(--f-head); }
+.investor__grid p, .investor__copy p { line-height: 1.65; color: var(--c-muted); }
+.investor__section--split { display: grid; grid-template-columns: minmax(220px, .75fr) minmax(0, 1fr); gap: 70px; }
+.investor__section--split .investor__heading h2 { margin-bottom: 0; }
+.investor__copy p:first-child { margin-top: 0; }
+.investor__links { padding: 0; margin: 22px 0 0; list-style: none; }
+.investor__links li { padding: 11px 0; border-top: 1px solid var(--c-line); }
+.investor__links a { color: var(--c-green); font-weight: 600; }
+.investor__fine { font-size: 14px; }
+.investor__table-wrap { overflow-x: auto; margin: 24px 0 16px; }
+.investor__table { width: 100%; min-width: 470px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.investor__table th, .investor__table td { padding: 13px 10px; border-bottom: 1px solid var(--c-line); text-align: left; }
+.investor__table th { font-size: 13px; color: var(--c-muted); }
+.investor__table td { font-weight: 600; }
+.investor__contact { display: flex; justify-content: space-between; align-items: end; gap: 32px; padding: 40px; border-radius: 22px; background: var(--c-deep); color: #fff; }
+.investor__contact h2 { max-width: 650px; margin: 12px 0; font: 600 clamp(30px, 3.2vw, 44px)/1.1 var(--f-head); letter-spacing: -.03em; }
+.investor__contact p:last-child { max-width: 620px; color: rgba(255,255,255,.75); }
+.investor__contact .btn { flex: none; }
+@media (max-width: 760px) {
+  .investor__intro { padding-bottom: 52px; }
+  .investor__intro h1 { font-size: clamp(31px, 8.5vw, 38px); overflow-wrap: anywhere; }
+  .investor__section { padding: 48px 0; }
+  .investor__grid, .investor__section--split { grid-template-columns: 1fr; gap: 25px; }
+  .investor__grid article { padding-top: 18px; }
+  .investor__contact { display: block; padding: 28px; }
+  .investor__contact .btn { margin-top: 16px; }
+}
+
 /* ---------- Теплицы (главная) ---------- */
 .hero__facts--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 26px; }
 .hero__facts--3 li { flex-direction: column; align-items: flex-start; gap: 8px; }

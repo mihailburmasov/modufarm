@@ -167,6 +167,8 @@
       var frame = calc.querySelector('[data-calc-frame]');
       var cover = calc.querySelector('input[name="calc-cover"]:checked');
       var opts = Array.prototype.slice.call(calc.querySelectorAll('input[name="calc-opt"]:checked'));
+      var culture = calc.querySelector('input[name="calc-culture"]:checked');
+      if (culture && culture.value !== 'none') opts.push(culture);
       var items = [frame].concat(cover ? [cover] : [], opts);
       var total = 0, known = 0, pending = [];
       var lines = calc.querySelector('[data-calc-lines]');
@@ -215,7 +217,7 @@
       });
       input.addEventListener('change', update);
     });
-    calc.addEventListener('change', function (e) { if (e.target.name === 'calc-cover' || e.target.name === 'calc-opt') update(); });
+    calc.addEventListener('change', function (e) { if (e.target.name === 'calc-cover' || e.target.name === 'calc-opt' || e.target.name === 'calc-culture') update(); });
     calc.classList.add('is-live');
     update();
   }

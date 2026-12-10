@@ -271,6 +271,7 @@ function admin_sections(): array
 
     $o = $s . 'documents.';
     $i = $s . 'iso.';
+    $p = $s . 'productCertificate.';
     $r = $s . 'sro.';
     $S['documents'] = ['title' => 'Документы', 'group' => $G, 'url' => '/#dokumenty', 'fields' => array_merge(
         [hide_field($o), head('Заголовок раздела')],
@@ -298,6 +299,20 @@ function admin_sections(): array
             f('pdf', $i . 'pdf', 'Файл PDF', 'Публикуйте только страницы без персональных данных'),
             f('photo', $i . 'preview', 'Картинка-превью'),
             f('text', $i . 'btnLabel', 'Надпись на кнопке'),
+            head('Сертификат тепличного комплекса', 'Добровольная сертификация продукции. Приложение входит в тот же PDF.'),
+            f('bool', $p . 'hidden', 'Скрыть блок сертификата'),
+            f('text', $p . 'eyebrow', 'Надзаголовок'),
+            f('text', $p . 'title', 'Заголовок'),
+            f('text', $p . 'num', 'Номер'),
+            f('text', $p . 'valid', 'Срок действия'),
+            f('textarea', $p . 'scope', 'Продукция', '', ['rows' => 3]),
+            f('text', $p . 'issuer', 'Система и орган сертификации'),
+            f('text', $p . 'noteText', 'Примечание'),
+            f('text', $p . 'noteLinkText', 'Текст ссылки'),
+            f('url', $p . 'noteLinkUrl', 'Адрес ссылки'),
+            f('pdf', $p . 'pdf', 'Файл PDF'),
+            f('photo', $p . 'preview', 'Картинка-превью'),
+            f('text', $p . 'btnLabel', 'Надпись на кнопке'),
             head('Выписка из реестра СРО (НОПРИЗ)', 'Выписку формируют заново на сайте НОПРИЗ (reestr.nopriz.ru) — например, после изменения уровня ответственности. Новую выписку загрузите как PDF, превью — первая страница, сохранённая как JPG или PNG. Пустая строка в списке не показывается.'),
             f('bool', $r . 'hidden', 'Скрыть блок выписки'),
             f('text', $r . 'eyebrow', 'Надзаголовок'),

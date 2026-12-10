@@ -29,6 +29,7 @@ function photo_usage(string $id): array
     $site = doc_get('site.json');
     if (($site['hero']['photo'] ?? '') === $id) $uses[] = 'фото первого экрана';
     if (($site['iso']['preview'] ?? '') === $id) $uses[] = 'превью сертификата ИСО';
+    if (($site['productCertificate']['preview'] ?? '') === $id) $uses[] = 'превью сертификата тепличного комплекса';
     if (($site['sro']['preview'] ?? '') === $id) $uses[] = 'превью выписки СРО';
     foreach (doc_get('documents.json')['items'] as $d) if (($d['preview'] ?? '') === $id) $uses[] = 'превью свидетельства № ' . $d['num'];
     return $uses;
@@ -171,6 +172,7 @@ function pdf_usage(string $name): array
     $uses = [];
     $site = doc_get('site.json');
     if (($site['iso']['pdf'] ?? '') === $name) $uses[] = 'сертификат ИСО';
+    if (($site['productCertificate']['pdf'] ?? '') === $name) $uses[] = 'сертификат тепличного комплекса';
     if (($site['sro']['pdf'] ?? '') === $name) $uses[] = 'выписка СРО';
     foreach (doc_get('documents.json')['items'] as $d) if (($d['pdf'] ?? '') === $name) $uses[] = 'свидетельство № ' . $d['num'];
     return $uses;

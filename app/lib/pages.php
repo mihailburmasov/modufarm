@@ -33,7 +33,7 @@ function validate_data(): void
         if ($num !== '' && !isset(S::$docByNum[$num])) $err[] = "программа «{$card['title']}» ссылается на свидетельство № $num, которого нет в разделе «Документы»";
     }
     if (!all_program_cards()) $err[] = 'в разделе «Направления» нет ни одной программы';
-    foreach (['iso' => 'сертификат ИСО', 'sro' => 'выписка СРО'] as $key => $label) {
+    foreach (['iso' => 'сертификат ИСО', 'productCertificate' => 'сертификат тепличного комплекса', 'sro' => 'выписка СРО'] as $key => $label) {
         $c = $s[$key];
         if (!empty($c['hidden'])) continue;
         if (($c['pdf'] ?? '') === '' || !is_file($pdfDir . $c['pdf'])) $err[] = "$label: не выбран файл PDF";

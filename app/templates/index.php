@@ -314,15 +314,19 @@ $priceAttrs = fn(array $x) => ' data-price="' . ($x['price'] ?? '') . '" data-fi
               <label class="opt"><input type="radio" name="calc-cover" value="<?= $i ?>" data-title="<?= esc($x['title']) ?>"<?= $priceAttrs($x) ?><?= $i === 0 ? ' checked' : '' ?>><span class="opt__mark opt__mark--radio"></span><span class="opt__body"><b><?= esc($x['title']) ?></b><?php if ($x['text'] !== ''): ?><span><?= esc($x['text']) ?></span><?php endif ?><i><?= esc(calc_price($x)) ?></i></span></label>
 <?php endforeach ?>
 <?php
-$drive = []; $plants = []; $systems = [];
+$drive = []; $plants = []; $garden = []; $systems = [];
 foreach ($cc['options'] as $i => $x) {
     $title = mb_strtolower($x['title']);
     if (str_contains($title, 'привод фрамуг')) $drive[] = [$i, $x];
-    elseif (str_contains($title, 'лимон') || str_contains($title, 'олив') || str_contains($title, 'папай') || str_contains($title, 'питахай')) $plants[] = [$i, $x];
+    elseif (str_contains($title, 'проект закладки сада')) $garden[] = [$i, $x];
+    elseif (preg_match('/^(лимон|оливк|папай|питахай)/u', $title)) $plants[] = [$i, $x];
     else $systems[] = [$i, $x];
 }
 $calcOption = static function (int $i, array $x) use ($priceAttrs): void { ?>
               <label class="opt"><input type="checkbox" name="calc-opt" value="<?= $i ?>" data-title="<?= esc($x['title']) ?>"<?= $priceAttrs($x) ?><?= !empty($x['on']) ? ' checked' : '' ?>><span class="opt__mark"><svg class="ic"><use href="#i-check"/></svg></span><span class="opt__body"><b><?= esc($x['title']) ?></b><?php if ($x['text'] !== ''): ?><span><?= esc($x['text']) ?></span><?php endif ?><i><?= esc(calc_price($x)) ?></i></span></label>
+<?php }; ?>
+<?php $calcCulture = static function (int $i, array $x) use ($priceAttrs): void { ?>
+              <label class="opt"><input type="radio" name="calc-culture" value="<?= $i ?>" data-title="<?= esc($x['title']) ?>"<?= $priceAttrs($x) ?>><span class="opt__mark opt__mark--radio"></span><span class="opt__body"><b><?= esc($x['title']) ?></b><?php if ($x['text'] !== ''): ?><span><?= esc($x['text']) ?></span><?php endif ?><i><?= esc(calc_price($x)) ?></i></span></label>
 <?php }; ?>
 <?php foreach ($drive as [$i, $x]) $calcOption($i, $x); ?>
             </div>
@@ -335,12 +339,14 @@ $calcOption = static function (int $i, array $x) use ($priceAttrs): void { ?>
             </div>
           </fieldset>
 <?php endif ?>
-<?php if ($plants): ?>
+<?php if ($plants || $garden): ?>
           <fieldset class="calc__group">
             <legend class="calc__legend"><span>4</span>Растения</legend>
-            <p class="note">Посадочный материал рассчитывается отдельно от базового комплекта.</p>
+            <p class="note">Выберите одну культуру или оставьте поле пустым. Проект закладки сада можно добавить отдельно. Посадочный материал рассчитывается отдельно от базового комплекта.</p>
             <div class="calc__opts calc__opts--2">
-<?php foreach ($plants as [$i, $x]) $calcOption($i, $x); ?>
+<?php foreach ($garden as [$i, $x]) $calcOption($i, $x); ?>
+              <label class="opt"><input type="radio" name="calc-culture" value="none" checked><span class="opt__mark opt__mark--radio"></span><span class="opt__body"><b>Без выбора культуры</b></span></label>
+<?php foreach ($plants as [$i, $x]) $calcCulture($i, $x); ?>
             </div>
           </fieldset>
 <?php endif ?>
@@ -429,9 +435,10 @@ $calcOption = static function (int $i, array $x) use ($priceAttrs): void { ?>
       </div>
 <?php endif ?>
 <?php
-// Отдельные карточки документов: сертификат ИСО и выписка из реестра СРО (поле => подпись строки)
+// Отдельные карточки сертификатов и выписки СРО (поле => подпись строки)
 $cards = [
     [$iso, ['num' => 'Номер', 'valid' => 'Действует', 'scope' => 'Область', 'issuer' => 'Выдан']],
+    [S::$site['productCertificate'], ['num' => 'Номер', 'valid' => 'Действует', 'scope' => 'Продукция', 'issuer' => 'Система и орган сертификации']],
     [$sro, ['org' => 'СРО', 'member' => 'Номер в реестре', 'right' => 'Право', 'extract' => 'Выписка']],
 ];
 foreach ($cards as [$c, $rows]): if (!empty($c['hidden'])) continue;

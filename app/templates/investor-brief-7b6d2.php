@@ -5,9 +5,8 @@ $phone = phone0();
   <div class="container investor">
     <div class="investor__intro">
       <p class="eyebrow">Для инвесторов и заказчиков</p>
-      <h1>Тепличный комплекс под вашу культуру и регион</h1>
-      <p class="investor__lead">Mittrobot объединяет модульную теплицу, управление микроклиматом и роботизированный уход. Комплектацию, площадь, этапы реализации и условия сотрудничества обсуждаем под конкретный проект. Эта страница помогает оценить подход и начать разговор.</p>
-      <p class="investor__status">Проект готовится к первому коммерческому внедрению. Построенных теплиц и фотографий готовых объектов пока нет: первый комплекс планируется реализовать под заказчика.</p>
+      <h1>Тепличный комплекс под вашу задачу</h1>
+      <p class="investor__lead">Конструкция, микроклимат и роботизированный уход проектируются как единая система. Расскажите о культуре и масштабе — состав комплекса, этапы реализации и условия сотрудничества обсудим с учётом вашего региона.</p>
       <div class="investor__actions">
         <a class="btn btn--primary" href="mailto:<?= esc(S::$company['email']) ?>?subject=<?= rawurlencode('Проект тепличного комплекса Mittrobot') ?>">Обсудить проект <svg class="ic"><use href="#i-arrow"/></svg></a>
         <a class="investor__phone" href="tel:<?= esc($phone['tel']) ?>"><?= esc($phone['display']) ?></a>
@@ -24,8 +23,8 @@ $phone = phone0();
     </section>
 
     <section class="investor__section investor__section--split" aria-labelledby="investor-state">
-      <div class="investor__heading"><p class="eyebrow">Основание</p><h2 id="investor-state">Что можно изучить сейчас</h2></div>
-      <div class="investor__copy"><p>На основном сайте опубликованы описание тепличного комплекса, систем и роботизированного ухода. Также доступны документы, относящиеся к продукции и системе менеджмента качества.</p>
+      <div class="investor__heading"><p class="eyebrow">Материалы</p><h2 id="investor-state">Изучите решение подробнее</h2></div>
+      <div class="investor__copy"><p>Описание конструкции, инженерных систем и роботизированного ухода собрано на основном сайте. Сертификат комплекса и приложение можно открыть отдельно.</p>
         <ul class="investor__links">
           <li><a href="<?= u('index.html#teplicy') ?>">Системы теплицы →</a></li>
           <li><a href="<?= u('roboty.html') ?>">Роботы и программы →</a></li>

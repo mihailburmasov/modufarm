@@ -300,11 +300,6 @@ p { margin: 0; }
 .investor__links li { padding: 11px 0; border-top: 1px solid var(--c-line); }
 .investor__links a { color: var(--c-green); font-weight: 600; }
 .investor__fine { font-size: 14px; }
-.investor__table-wrap { overflow-x: auto; margin: 24px 0 16px; }
-.investor__table { width: 100%; min-width: 470px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.investor__table th, .investor__table td { padding: 13px 10px; border-bottom: 1px solid var(--c-line); text-align: left; }
-.investor__table th { font-size: 13px; color: var(--c-muted); }
-.investor__table td { font-weight: 600; }
 .investor__contact { display: flex; justify-content: space-between; align-items: end; gap: 32px; padding: 40px; border-radius: 22px; background: var(--c-deep); color: #fff; }
 .investor__contact h2 { max-width: 650px; margin: 12px 0; font: 600 clamp(30px, 3.2vw, 44px)/1.1 var(--f-head); letter-spacing: -.03em; }
 .investor__contact p:last-child { max-width: 620px; color: rgba(255,255,255,.75); }

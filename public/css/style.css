@@ -284,6 +284,7 @@ p { margin: 0; }
 .investor__intro { max-width: 900px; padding: 18px 0 76px; }
 .investor__intro h1 { max-width: 850px; margin: 16px 0 24px; font: 600 clamp(38px, 5vw, 72px)/1.04 var(--f-head); letter-spacing: -.04em; text-wrap: balance; }
 .investor__lead { max-width: 790px; font-size: clamp(17px, 1.8vw, 21px); line-height: 1.55; color: var(--c-muted); }
+.investor__status { max-width: 790px; margin-top: 20px; padding-left: 18px; border-left: 3px solid var(--c-green); line-height: 1.55; color: var(--c-ink); }
 .investor__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin-top: 30px; }
 .investor__phone { font-weight: 600; }
 .investor__section { padding: 68px 0; border-top: 1px solid var(--c-line); }

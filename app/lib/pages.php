@@ -85,7 +85,7 @@ function page_gardens(): void
 function page_investor(): void
 {
     inner_page('investor-brief-7b6d2.html', [
-        'title' => 'Инвесторам и заказчикам — тепличные комплексы Mittrobot',
+        'title' => 'Инвесторам — расчёт тепличного комплекса на 1 га | Mittrobot',
         'noindex' => true,
         'headerContacts' => true,
         'footerFull' => true,

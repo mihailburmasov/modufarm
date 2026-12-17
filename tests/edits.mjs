@@ -72,9 +72,11 @@ try {
   check(page().includes('№ 2026700001 · 14.10.2026'), 'карточка свидетельства на сайте');
   check(page().includes('srcset="img/' + ph.photo.id + '-sm.webp'), 'крупное превью с уменьшенной копией');
   s = await S('programs');
+  const registeredBefore = Number((page('roboty.html').match(/<li><b>(\d+)<\/b><span>из них уже зарегистрированы/) || [])[1]);
+  const firstProgramHadDoc = !!s.values['site.json#programs.groups'][0].cards[0].doc;
   s.values['site.json#programs.groups'][0].cards[0].doc = '2026700001';
   r = await save('programs', s.values);
-  check(r.ok && page('roboty.html').includes('<li><b>7</b><span>из них уже зарегистрированы'), 'программа получила свидетельство, на первом экране «Роботов» 7', r.message || r.error);
+  check(r.ok && page('roboty.html').includes('<li><b>' + (registeredBefore + (firstProgramHadDoc ? 0 : 1)) + '</b><span>из них уже зарегистрированы'), 'программа получила свидетельство, число на первом экране «Роботов» верно', r.message || r.error);
   const del = await api('pdf/delete', { name: up.name });
   check(!del.ok && /используется/.test(del.error), 'используемый PDF удалить нельзя', del.error);
 
@@ -139,7 +141,7 @@ try {
   s.values['site.json#calc.frame.price'] = 1250000;
   s.values['site.json#calc.options'][0].fixed = 300000;
   r = await save('calc', s.values);
-  check(r.ok && page().includes('data-price="1250000"') && page().includes('<i>1&nbsp;250&nbsp;000&nbsp;₽ за полублок</i>') && page().includes('<i>300&nbsp;000&nbsp;₽ на комплекс</i>'), 'цены калькулятора на сайте', r.message || r.error);
+  check(r.ok && page().includes('data-price="1250000"') && page().includes('data-fixed="300000"') && page().includes('<i>1&nbsp;250&nbsp;000&nbsp;₽ за полублок</i>') && page().includes('300&nbsp;000&nbsp;₽ на комплекс'), 'цены калькулятора на сайте', r.message || r.error);
   s.values['site.json#calc.covers'][0].price = -5;
   r = await save('calc', s.values);
   check(!r.ok && /не меньше 0/.test(r.error), 'отрицательная цена отклонена', r.error);

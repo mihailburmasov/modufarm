@@ -11,6 +11,21 @@ function validate_data(): void
     $photoOk = fn($id) => is_string($id) && isset(S::$photoIndex[$id]);
 
     if (!phones()) $err[] = 'нужен хотя бы один телефон';
+    $investor = S::$investor;
+    $models = $investor['economy']['models'] ?? [];
+    if (!$models) $err[] = 'на странице инвестора нужна хотя бы одна культура';
+    if (count($models) > 12) $err[] = 'на странице инвестора не больше 12 культур';
+    foreach ($models as $model) {
+        $name = $model['name'] ?? 'без названия';
+        $years = $model['years'] ?? [];
+        if (!$years) $err[] = "для культуры «{$name}» нужен хотя бы один год";
+        if (count($years) > 30) $err[] = "для культуры «{$name}» не больше 30 лет";
+        if (($model['highlightYear'] ?? 0) < 1 || ($model['highlightYear'] ?? 0) > count($years)) $err[] = "для культуры «{$name}» укажите год из списка в крупной плашке";
+    }
+    foreach ($investor['solution']['links'] ?? [] as $link) {
+        $href = $link['href'] ?? '';
+        if (!is_string($href) || !preg_match('~^(?:https://[^\s"<>]+|[a-z0-9][a-z0-9/._#?=&%-]*)$~iD', $href)) $err[] = 'на странице инвестора есть ссылка с неверным адресом';
+    }
     foreach (['hero' => 'первый экран главной', 'robotsPage' => 'первый экран страницы «Роботы»', 'modules' => 'модульный комплекс от 10 × 50 м', 'principle' => 'устройство теплицы', 'robotics' => 'роботизированный уход', 'frame' => 'каркас'] as $key => $name) {
         $id = $s[$key]['photo'] ?? null;
         if (in_array($key, ['principle', 'robotics', 'frame'], true) && $id === '') continue; // без картинки можно
@@ -85,8 +100,9 @@ function page_gardens(): void
 function page_investor(): void
 {
     inner_page('investor-brief-7b6d2.html', [
-        'title' => 'Инвесторам — расчёт тепличного комплекса на 1 га | Mittrobot',
+        'title' => S::$investor['metaTitle'],
         'noindex' => true,
+        'edit' => 'section/investorIntro',
         'headerContacts' => true,
         'footerFull' => true,
     ]);

@@ -9,7 +9,7 @@ final class Docs
 
 function doc_get(string $rel): array
 {
-    if (!array_key_exists($rel, Docs::$cache)) Docs::$cache[$rel] = read_json(data_path($rel));
+    if (!array_key_exists($rel, Docs::$cache)) Docs::$cache[$rel] = $rel === 'investor.json' ? investor_content() : read_json(data_path($rel));
     return Docs::$cache[$rel];
 }
 

@@ -1,30 +1,14 @@
 <?php
-// Экономика комплекса на 1 га. Параметры не смешивать с ценами калькулятора.
+// Данные страницы инвестора хранятся отдельно от калькулятора главной страницы.
+$d = S::$investor;
+$intro = $d['intro'];
+$project = $d['project'];
+$economy = $d['economy'];
+$costs = $d['costs'];
+$solution = $d['solution'];
+$contact = $d['contact'];
 $phone = phone0();
-$annualCosts = [
-    'Электроэнергия' => 600000,
-    'Техническое обслуживание' => 350000,
-    'Расходные материалы и мелкий ремонт' => 250000,
-    'Биопрепараты и энтомофаги' => 320000,
-];
-$annualTotal = array_sum($annualCosts);
-$initialInvestment = 25000000;
-$models = [
-    [
-        'id' => 'lemon', 'name' => 'Лимон', 'weight' => '100 г', 'weightKg' => 0.1,
-        'price' => 450, 'deduction' => 0.10,
-        'fruitPerTree' => [50, 125, 220, 350, 600],
-        'highlightYear' => 3,
-        'replanting' => [],
-    ],
-    [
-        'id' => 'papaya', 'name' => 'Папайя', 'weight' => '0,9 кг', 'weightKg' => 0.9,
-        'price' => 1200, 'deduction' => 0.20,
-        'fruitPerTree' => [20, 25, 25, 20, 25, 25],
-        'highlightYear' => 1,
-        'replanting' => [4 => 2800000],
-    ],
-];
+$annualTotal = array_sum(array_column($economy['annualCosts'], 'amountRub'));
 $millions = static function (float|int $value): string {
     $number = rtrim(rtrim(number_format(abs($value) / 1000000, 3, ',', ' '), '0'), ',');
     return ($value < 0 ? '−' : '') . $number;
@@ -32,70 +16,72 @@ $millions = static function (float|int $value): string {
 $tons = static function (float $value): string {
     return rtrim(rtrim(number_format($value, 1, ',', ' '), '0'), ',');
 };
+$yearsWord = static fn(int $n): string => ($n % 10 === 1 && $n % 100 !== 11 ? 'год' : (($n % 10 >= 2 && $n % 10 <= 4 && ($n % 100 < 12 || $n % 100 > 14)) ? 'года' : 'лет'));
 ?>
   <div class="container investor">
     <div class="investor__intro">
-      <p class="eyebrow">Инвестиционный проект · 1 га</p>
-      <h1>Тепличный комплекс для лимона и папайи</h1>
-      <p class="investor__lead">Модульная теплица с управляемым микроклиматом и роботизированным уходом. На этой странице — параметры комплекса, вложения и экономика выращивания двух культур по годам.</p>
+      <p class="eyebrow"><?= esc($intro['eyebrow']) ?></p>
+      <h1><?= esc($intro['title']) ?></h1>
+      <p class="investor__lead"><?= esc($intro['lead']) ?></p>
       <div class="investor__actions">
-        <a class="btn btn--primary" href="#investor-scenarios">Смотреть экономику <svg class="ic"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn--primary" href="#investor-scenarios"><?= esc($intro['actionLabel']) ?> <svg class="ic"><use href="#i-arrow"/></svg></a>
         <a class="investor__phone" href="tel:<?= esc($phone['tel']) ?>"><?= esc($phone['display']) ?></a>
       </div>
     </div>
 
     <section class="investor__section" aria-labelledby="investor-scenarios">
       <div class="investor__heading">
-        <p class="eyebrow">Параметры проекта</p>
-        <h2 id="investor-scenarios">Комплекс на 1 га в цифрах</h2>
+        <p class="eyebrow"><?= esc($project['eyebrow']) ?></p>
+        <h2 id="investor-scenarios"><?= esc($project['title']) ?></h2>
       </div>
       <div class="investor__facts">
-        <div><strong>1 га</strong><span>площадь тепличного комплекса</span></div>
-        <div><strong>2 000</strong><span>деревьев для каждой культуры</span></div>
-        <div><strong>25 млн ₽</strong><span>строительство теплицы и посадка деревьев</span></div>
-        <div><strong>2 культуры</strong><span>лимон и папайя в отдельных финансовых моделях</span></div>
+<?php foreach ($project['facts'] as $fact): ?>
+        <div><strong><?= esc($fact['value']) ?></strong><span><?= esc($fact['label']) ?></span></div>
+<?php endforeach ?>
       </div>
-      <p class="investor__section-note">В таблицах ниже — плановый урожай, выручка, учтённые затраты и денежный результат по годам. Денежные показатели приведены в млн ₽.</p>
+<?php if ($project['note'] !== ''): ?>
+      <p class="investor__section-note"><?= esc($project['note']) ?></p>
+<?php endif ?>
     </section>
 
-<?php foreach ($models as $model):
+<?php foreach ($economy['models'] as $modelIndex => $model):
     $runningTotal = 0;
-    $highlightFruitCount = $model['fruitPerTree'][$model['highlightYear'] - 1];
-    $highlightRevenue = $highlightFruitCount * 2000 * $model['weightKg'] * (1 - $model['deduction']) * $model['price'];
+    $years = $model['years'];
+    $deduction = (int)$model['deductionPercent'] / 100;
+    $weightKg = (int)$model['weightGrams'] / 1000;
+    $weightLabel = $model['weightGrams'] >= 500 ? $tons($weightKg) . ' кг' : number_format((int)$model['weightGrams'], 0, ',', ' ') . ' г';
+    $highlightFruitCount = (int)$years[(int)$model['highlightYear'] - 1]['fruitPerTree'];
+    $highlightRevenue = $highlightFruitCount * (int)$economy['treesPerCrop'] * $weightKg * (1 - $deduction) * (int)$model['priceRubPerKg'];
 ?>
-    <section class="investor__section investor__scenario" aria-labelledby="investor-<?= esc($model['id']) ?>">
+    <section class="investor__section investor__scenario" aria-labelledby="investor-crop-<?= $modelIndex + 1 ?>">
       <div class="investor__scenario-head">
         <div>
-          <p class="eyebrow">Экономика выращивания · <?= count($model['fruitPerTree']) ?> лет</p>
-          <h2 id="investor-<?= esc($model['id']) ?>"><?= esc($model['name']) ?></h2>
+          <p class="eyebrow">Экономика выращивания · <?= count($years) ?> <?= $yearsWord(count($years)) ?></p>
+          <h2 id="investor-crop-<?= $modelIndex + 1 ?>"><?= esc($model['name']) ?></h2>
         </div>
         <div class="investor__scenario-summary">
           <strong><?= $millions($highlightRevenue) ?> млн ₽</strong>
-          <span>выручка в <?= $model['highlightYear'] ?>-й год при цене <?= number_format($model['price'], 0, ',', ' ') ?> ₽/кг</span>
+          <span>выручка в <?= (int)$model['highlightYear'] ?>-й год при цене <?= number_format((int)$model['priceRubPerKg'], 0, ',', ' ') ?> ₽/кг</span>
         </div>
       </div>
-      <p class="investor__scenario-assumptions">Масса плода — <?= esc($model['weight']) ?> · Объём для расчёта выручки — <?= (int)((1 - $model['deduction']) * 100) ?>% урожая</p>
+      <p class="investor__scenario-assumptions">Масса плода — <?= esc($weightLabel) ?> · Объём для расчёта выручки — <?= (100 - (int)$model['deductionPercent']) ?>% урожая</p>
       <div class="investor__table-wrap" role="region" aria-label="Расчёт по культуре <?= esc($model['name']) ?>" tabindex="0">
         <table class="investor__table">
-          <caption>Расчёт: <?= esc($model['name']) ?>, 1 га</caption>
+          <caption>Расчёт: <?= esc($model['name']) ?>, <?= esc($economy['areaLabel']) ?></caption>
           <thead><tr>
-            <th scope="col">Год</th>
-            <th scope="col">Плодов на дерево</th>
-            <th scope="col">Урожай, т</th>
-            <th scope="col">Для расчёта выручки, т</th>
-            <th scope="col">Выручка</th>
-            <th scope="col">Учтённые затраты</th>
-            <th scope="col">Денежный результат</th>
-            <th scope="col">Накопленный результат</th>
+<?php foreach (['year', 'fruit', 'harvest', 'accounted', 'revenue', 'costs', 'result', 'accumulated'] as $column): ?>
+            <th scope="col"><?= esc($economy['tableLabels'][$column]) ?></th>
+<?php endforeach ?>
           </tr></thead>
           <tbody>
-<?php foreach ($model['fruitPerTree'] as $index => $fruitCount):
+<?php foreach ($years as $index => $row):
     $year = $index + 1;
-    $grossTons = $fruitCount * 2000 * $model['weightKg'] / 1000;
-    $accountedTons = $grossTons * (1 - $model['deduction']);
-    $revenue = $accountedTons * 1000 * $model['price'];
-    $costs = $annualTotal + ($year === 1 ? $initialInvestment : 0) + ($model['replanting'][$year] ?? 0);
-    $result = $revenue - $costs;
+    $fruitCount = (int)$row['fruitPerTree'];
+    $grossTons = $fruitCount * (int)$economy['treesPerCrop'] * $weightKg / 1000;
+    $accountedTons = $grossTons * (1 - $deduction);
+    $revenue = $accountedTons * 1000 * (int)$model['priceRubPerKg'];
+    $yearCosts = $annualTotal + ($year === 1 ? (int)$economy['initialInvestmentRub'] : 0) + (int)($row['extraCostRub'] ?? 0);
+    $result = $revenue - $yearCosts;
     $runningTotal += $result;
 ?>
             <tr>
@@ -104,7 +90,7 @@ $tons = static function (float $value): string {
               <td><?= $tons($grossTons) ?></td>
               <td><?= $tons($accountedTons) ?></td>
               <td><?= $millions($revenue) ?></td>
-              <td><?= $millions($costs) ?></td>
+              <td><?= $millions($yearCosts) ?></td>
               <td class="<?= $result < 0 ? 'investor__negative' : 'investor__positive' ?>"><?= $millions($result) ?></td>
               <td class="<?= $runningTotal < 0 ? 'investor__negative' : 'investor__positive' ?>"><?= $millions($runningTotal) ?></td>
             </tr>
@@ -112,39 +98,51 @@ $tons = static function (float $value): string {
           </tbody>
         </table>
       </div>
-      <p class="investor__table-note"><?= $model['id'] === 'papaya' ? 'В 4-м году предусмотрена замена деревьев за 2,8 млн ₽.' : 'В 1-м году учтены затраты на строительство и посадку деревьев — 25 млн ₽.' ?></p>
+<?php if (($model['note'] ?? '') !== ''): ?>
+      <p class="investor__table-note"><?= esc($model['note']) ?></p>
+<?php endif ?>
     </section>
 <?php endforeach ?>
 
     <section class="investor__section investor__section--split" aria-labelledby="investor-costs">
-      <div class="investor__heading"><p class="eyebrow">Операционные расходы</p><h2 id="investor-costs">1,52 млн ₽ в год по четырём статьям</h2></div>
+      <div class="investor__heading"><p class="eyebrow"><?= esc($costs['eyebrow']) ?></p><h2 id="investor-costs"><?= esc($costs['title']) ?></h2></div>
       <div class="investor__copy">
         <ul class="investor__cost-list">
-<?php foreach ($annualCosts as $label => $amount): ?>
-          <li><span><?= esc($label) ?></span><strong><?= number_format($amount / 1000000, 2, ',', ' ') ?> млн ₽/год</strong></li>
+<?php foreach ($economy['annualCosts'] as $cost): ?>
+          <li><span><?= esc($cost['label']) ?></span><strong><?= number_format((int)$cost['amountRub'] / 1000000, 2, ',', ' ') ?> млн ₽/год</strong></li>
 <?php endforeach ?>
         </ul>
-        <p>Денежный результат в таблицах — выручка за вычетом этих четырёх расходов, вложений в строительство и посадку, а для папайи в 4-м году — замены деревьев. Накопленный результат суммирует показатели за прошедшие годы.</p>
-        <p class="investor__fine">В показателе не учтены налоги, страхование, сертификация, оплата труда, логистика и сбыт. Их стоимость определяется для конкретного проекта и рынка продаж.</p>
+<?php if ($costs['description'] !== ''): ?>
+        <p><?= esc($costs['description']) ?></p>
+<?php endif ?>
+<?php if ($costs['fine'] !== ''): ?>
+        <p class="investor__fine"><?= esc($costs['fine']) ?></p>
+<?php endif ?>
       </div>
     </section>
 
     <section class="investor__section" aria-labelledby="investor-solution">
-      <div class="investor__heading"><p class="eyebrow">Решение Mittrobot</p><h2 id="investor-solution">Теплица, инженерия и роботизация в одном проекте</h2></div>
+      <div class="investor__heading"><p class="eyebrow"><?= esc($solution['eyebrow']) ?></p><h2 id="investor-solution"><?= esc($solution['title']) ?></h2></div>
+<?php if ($solution['cards']): ?>
       <div class="investor__grid">
-        <article><span>01</span><h3>Модульная конструкция</h3><p>Площадь набирается из блоков: от 500 м² до 1 га и больше. Каркас рассчитывается под снеговые и ветровые нагрузки региона.</p></article>
-        <article><span>02</span><h3>Управляемый микроклимат</h3><p>Вентиляция, полив, отопление и автоматика объединяются в систему под выбранную культуру и условия участка.</p></article>
-        <article><span>03</span><h3>Роботизированный уход</h3><p>Размещение рядов, инженерных систем и маршрутов робота прорабатывается вместе с конструкцией теплицы.</p></article>
+<?php foreach ($solution['cards'] as $index => $card): ?>
+        <article><span><?= str_pad((string)($index + 1), 2, '0', STR_PAD_LEFT) ?></span><h3><?= esc($card['title']) ?></h3><p><?= esc($card['text']) ?></p></article>
+<?php endforeach ?>
       </div>
+<?php endif ?>
+<?php if ($solution['links']): ?>
       <ul class="investor__links">
-        <li><a href="<?= u('index.html#teplicy') ?>">Системы теплицы →</a></li>
-        <li><a href="<?= u('roboty.html') ?>">Роботы и программы →</a></li>
-        <li><a href="<?= u('docs/sertifikat-robotizirovannogo-teplichnogo-kompleksa.pdf') ?>" target="_blank" rel="noopener">Сертификат комплекса и приложение (PDF) →</a></li>
+<?php foreach ($solution['links'] as $link):
+    $href = str_starts_with($link['href'], 'https://') ? $link['href'] : u($link['href']);
+?>
+        <li><a href="<?= esc($href) ?>"<?= !empty($link['newTab']) ? ' target="_blank" rel="noopener"' : '' ?>><?= esc($link['label']) ?> →</a></li>
+<?php endforeach ?>
       </ul>
+<?php endif ?>
     </section>
 
     <section class="investor__contact" aria-labelledby="investor-contact">
-      <div><p class="eyebrow eyebrow--light">Следующий шаг</p><h2 id="investor-contact">Обсудим ваш тепличный комплекс</h2><p>Расскажите о регионе, участке, культуре и планируемой площади. Подготовим состав комплекса, смету и экономическую модель под ваши условия.</p></div>
-      <a class="btn btn--accent" href="mailto:<?= esc(S::$company['email']) ?>?subject=<?= rawurlencode('Инвестиционный проект тепличного комплекса Mittrobot') ?>">Обсудить проект <svg class="ic"><use href="#i-arrow"/></svg></a>
+      <div><p class="eyebrow eyebrow--light"><?= esc($contact['eyebrow']) ?></p><h2 id="investor-contact"><?= esc($contact['title']) ?></h2><p><?= esc($contact['text']) ?></p></div>
+      <a class="btn btn--accent" href="mailto:<?= esc(S::$company['email']) ?>?subject=<?= rawurlencode($contact['emailSubject']) ?>"><?= esc($contact['buttonLabel']) ?> <svg class="ic"><use href="#i-arrow"/></svg></a>
     </section>
   </div>

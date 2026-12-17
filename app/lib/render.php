@@ -12,6 +12,7 @@ final class S
     public static string $prefix = '';      // начало относительных ссылок на текущей странице ('' или '/база/' для 404)
     public static array $company = [];
     public static array $site = [];
+    public static array $investor = [];   // скрытая страница инвестора (data/investor.json)
     public static array $docs = [];         // свидетельства (documents.json → items)
     public static array $docByNum = [];
     public static array $photos = [];       // папка => [фото]
@@ -55,6 +56,7 @@ function load_site_data(): void
     S::$prefix = '';
     S::$company = read_json("$d/company.json");
     S::$site = read_json("$d/site.json");
+    S::$investor = investor_content();
     S::$docs = read_json("$d/documents.json")['items'];
     S::$photos = read_json("$d/photos.json");
     S::$structure = read_json("$d/structure.json");
@@ -62,6 +64,14 @@ function load_site_data(): void
     foreach (S::$photos as $list) foreach ($list as $p) S::$photoIndex[$p['id']] = $p;
     S::$docByNum = [];
     foreach (S::$docs as $doc) S::$docByNum[$doc['num']] = $doc;
+}
+
+// Пока клиент не сохранил первую правку, берём начальные данные из комплекта кода.
+// После сохранения единственным источником становится data/investor.json на сервере.
+function investor_content(): array
+{
+    $file = data_path('investor.json');
+    return read_json(is_file($file) ? $file : APP_DIR . '/defaults/investor.json');
 }
 
 // Экранирование для HTML. Неразрывный пробел выводится как &nbsp; — так он виден в исходнике страницы.

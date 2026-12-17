@@ -93,6 +93,35 @@ function ftp_mkdirs($c, string $dir): void
 }
 function ftp_exists($c, string $path): bool { return ftp_size($c, $path) >= 0 || @ftp_chdir($c, $path); }
 
+// На некоторых соединениях reg.ru большая FTP-передача обрывается после первого пакета.
+// Для чтения контента используем REST-диапазоны и проверяем длину каждого куска.
+function ftp_get_ranged(array $D, string $remote, string $local, int $size): bool
+{
+    if ($size < 0) return false;
+    $fp = @fopen($local, 'wb');
+    if (!$fp) return false;
+    $url = 'ftp://' . $D['host'] . ':' . (int)($D['port'] ?? 21) . implode('/', array_map('rawurlencode', explode('/', $remote)));
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_USERPWD => $D['user'] . ':' . $D['pass'],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 20,
+        CURLOPT_FTP_USE_EPSV => true,
+    ]);
+    $ok = true;
+    for ($start = 0; $start < $size; $start += 1024) {
+        $end = min($size - 1, $start + 1023);
+        curl_setopt($ch, CURLOPT_RANGE, $start . '-' . $end);
+        $part = curl_exec($ch);
+        if (!is_string($part) || strlen($part) !== $end - $start + 1 || fwrite($fp, $part) !== strlen($part)) { $ok = false; break; }
+    }
+    curl_close($ch);
+    fclose($fp);
+    if (!$ok || filesize($local) !== $size) { @unlink($local); return false; }
+    return true;
+}
+
 // Список файлов на сервере рекурсивно (MLSD, если сервер умеет; иначе обход папок)
 function ftp_tree($c, string $dir): array
 {
@@ -223,6 +252,7 @@ if ($cmd === 'pull') {
     // Сначала только смотрим. Пустой или странный ответ сервера (неверный путь, сбой листинга)
     // не должен превратиться в удаление всего контента здесь.
     $plan = [];
+    $ranged = false;
     foreach ($targets as [$rkey, $ldir, $keep]) {
         $rdir = remote_path($D, $rkey);
         $tree = array_filter(ftp_tree($c, $rdir), fn($r) => $keep($r), ARRAY_FILTER_USE_KEY);
@@ -239,7 +269,14 @@ if ($cmd === 'pull') {
             if (is_file($local) && filesize($local) === $info['size'] && !str_ends_with($rel, '.json')) continue; // фото с тем же размером не качаем
             ensure_dir(dirname($local));
             $tmp = $local . '.part';
-            if (!@ftp_get($c, $tmp, "$rdir/$rel", FTP_BINARY)) { @unlink($tmp); fwrite(STDERR, "Не удалось скачать $rel\n"); exit(1); }
+            $remote = "$rdir/$rel";
+            $ok = !$ranged && @ftp_get($c, $tmp, $remote, FTP_BINARY);
+            if (!$ok) {
+                @unlink($tmp);
+                $ranged = true;
+                $ok = ftp_get_ranged($D, $remote, $tmp, $info['size']);
+            }
+            if (!$ok) { @unlink($tmp); fwrite(STDERR, "Не удалось скачать $rel\n"); exit(1); }
             if (is_file($local) && str_replace("\r\n", "\n", (string)file_get_contents($local)) === file_get_contents($tmp)) { unlink($tmp); continue; }
             rename($tmp, $local);
             out('  ' . $rkey . '/' . $rel);

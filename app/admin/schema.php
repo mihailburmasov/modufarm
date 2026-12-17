@@ -365,6 +365,96 @@ function admin_sections(): array
         f('textarea', $m . 'orgDescription', 'Описание компании для поисковых роботов', 'Попадает в микроразметку организации', ['rows' => 3]),
     ]];
 
+    $i = 'investor.json#';
+    $IG = 'Страница «Инвесторам»';
+    $iu = '/investor-brief-7b6d2.html';
+    $S['investorIntro'] = ['title' => 'Первый экран и параметры', 'group' => $IG, 'url' => $iu, 'fields' => [
+        head('Скрытая страница для инвесторов', 'Страница открывается по прямой ссылке, отсутствует в меню и закрыта от индексации. Эти настройки сохраняются до отдельного решения о публикации.'),
+        f('text', $i . 'metaTitle', 'Заголовок вкладки', '', ['required' => true]),
+        f('text', $i . 'intro.eyebrow', 'Надзаголовок'),
+        f('textarea', $i . 'intro.title', 'Главный заголовок', '', ['required' => true, 'rows' => 2]),
+        f('textarea', $i . 'intro.lead', 'Вступительный текст', '', ['rows' => 3]),
+        f('text', $i . 'intro.actionLabel', 'Кнопка к таблицам', 'Ведёт к разделу с параметрами', ['required' => true]),
+        head('Параметры проекта', 'Карточки можно добавлять, удалять и переставлять. Если меняете цифры расчёта, проверьте и подписи здесь.'),
+        f('text', $i . 'project.eyebrow', 'Надзаголовок'),
+        f('textarea', $i . 'project.title', 'Заголовок', '', ['required' => true, 'rows' => 2]),
+        f('items', $i . 'project.facts', 'Карточки с цифрами', '', ['itemName' => 'Карточка', 'item' => [
+            k('text', 'value', 'Крупная строка', '', ['required' => true]),
+            k('text', 'label', 'Пояснение', '', ['required' => true]),
+        ]]),
+        f('textarea', $i . 'project.note', 'Текст под карточками', '', ['rows' => 3]),
+    ]];
+
+    $E = $i . 'economy.';
+    $S['investorEconomy'] = ['title' => 'Таблицы и расчёт', 'group' => $IG, 'url' => $iu, 'fields' => [
+        head('Общие исходные данные', 'Это отдельная модель страницы инвестора. Цены калькулятора на главной она не меняет. Урожай, выручка и денежный результат пересчитываются после сохранения.'),
+        f('text', $E . 'areaLabel', 'Площадь в подписях таблиц', 'Например, 1 га', ['required' => true]),
+        f('number', $E . 'treesPerCrop', 'Деревьев для каждой культуры', '', ['required' => true, 'min' => 1, 'max' => 1000000]),
+        f('number', $E . 'initialInvestmentRub', 'Первоначальные вложения, ₽', 'Учитываются в первом году каждой модели', ['required' => true, 'min' => 0, 'max' => 1000000000000]),
+        head('Культуры и годы', 'Можно добавлять культуры и годы, менять порядок. В каждой культуре первый ряд — первый год. Дополнительные затраты года прибавляются к общим ежегодным расходам.'),
+        f('items', $E . 'models', 'Финансовые модели', '', ['itemName' => 'Культура', 'collapsed' => true, 'item' => [
+            k('text', 'name', 'Название культуры', '', ['required' => true]),
+            k('number', 'weightGrams', 'Масса одного плода, г', '', ['required' => true, 'min' => 1, 'max' => 1000000]),
+            k('number', 'priceRubPerKg', 'Цена реализации, ₽/кг', '', ['required' => true, 'min' => 0, 'max' => 1000000]),
+            k('number', 'deductionPercent', 'Доля урожая вне расчёта выручки, %', 'Например, 10 означает расчёт выручки по 90% урожая', ['required' => true, 'min' => 0, 'max' => 100]),
+            k('number', 'highlightYear', 'Год в крупной плашке', 'Номер года из списка ниже', ['required' => true, 'min' => 1, 'max' => 30]),
+            k('items', 'years', 'Годы', 'Порядок карточек задаёт номера годов', ['itemName' => 'Год', 'collapsed' => true, 'item' => [
+                k('number', 'fruitPerTree', 'Плодов с дерева', '', ['required' => true, 'min' => 0, 'max' => 1000000]),
+                k('number', 'extraCostRub', 'Дополнительные затраты в этом году, ₽', 'Пусто — нет дополнительных затрат', ['min' => 0, 'max' => 1000000000000]),
+            ]]),
+            k('textarea', 'note', 'Пояснение под таблицей', 'При изменении затрат или годов обновите и этот текст', ['rows' => 2]),
+        ]]),
+        head('Названия столбцов'),
+        f('text', $E . 'tableLabels.year', 'Год'),
+        f('text', $E . 'tableLabels.fruit', 'Плодов на дерево'),
+        f('text', $E . 'tableLabels.harvest', 'Урожай'),
+        f('text', $E . 'tableLabels.accounted', 'Для расчёта выручки'),
+        f('text', $E . 'tableLabels.revenue', 'Выручка'),
+        f('text', $E . 'tableLabels.costs', 'Учтённые затраты'),
+        f('text', $E . 'tableLabels.result', 'Денежный результат'),
+        f('text', $E . 'tableLabels.accumulated', 'Накопленный результат'),
+    ]];
+
+    $C = $i . 'costs.';
+    $S['investorCosts'] = ['title' => 'Расходы и пояснения', 'group' => $IG, 'url' => $iu, 'fields' => [
+        head('Ежегодные расходы', 'Эти суммы входят в столбец «Учтённые затраты» для каждого года. Название раздела и пояснение ниже — отдельные тексты; обновите их, если меняете состав расходов.'),
+        f('items', $E . 'annualCosts', 'Статьи расходов', '', ['itemName' => 'Статья', 'item' => [
+            k('text', 'label', 'Название', '', ['required' => true]),
+            k('number', 'amountRub', 'Сумма за год, ₽', '', ['required' => true, 'min' => 0, 'max' => 1000000000000]),
+        ]]),
+        f('text', $C . 'eyebrow', 'Надзаголовок'),
+        f('textarea', $C . 'title', 'Заголовок раздела', 'Проверьте сумму и число статей после правки расходов', ['rows' => 2, 'required' => true]),
+        f('textarea', $C . 'description', 'Как считается денежный результат', '', ['rows' => 4]),
+        f('textarea', $C . 'fine', 'Что не входит в расчёт', '', ['rows' => 4]),
+    ]];
+
+    $O = $i . 'solution.';
+    $S['investorSolution'] = ['title' => 'Преимущества и ссылки', 'group' => $IG, 'url' => $iu, 'fields' => [
+        head('Решение Mittrobot'),
+        f('text', $O . 'eyebrow', 'Надзаголовок'),
+        f('textarea', $O . 'title', 'Заголовок раздела', '', ['rows' => 2, 'required' => true]),
+        f('items', $O . 'cards', 'Карточки преимуществ', '', ['itemName' => 'Преимущество', 'item' => [
+            k('text', 'title', 'Заголовок', '', ['required' => true]),
+            k('textarea', 'text', 'Текст', '', ['rows' => 3]),
+        ]]),
+        head('Ссылки под карточками', 'Внутренняя ссылка — путь без начального слеша, например roboty.html. Внешняя — полный адрес https://.'),
+        f('items', $O . 'links', 'Ссылки', '', ['itemName' => 'Ссылка', 'item' => [
+            k('text', 'label', 'Надпись', '', ['required' => true]),
+            k('text', 'href', 'Адрес', '', ['required' => true, 'pattern' => '^(?:https://[^\s"<>]+|[a-z0-9][a-z0-9/._#?=&%-]*)$']),
+            k('bool', 'newTab', 'Открывать в новой вкладке'),
+        ]]),
+    ]];
+
+    $K = $i . 'contact.';
+    $S['investorContact'] = ['title' => 'Контактный блок', 'group' => $IG, 'url' => $iu, 'fields' => [
+        head('Контакт внизу страницы', 'Адрес почты берётся из раздела «Компания и контакты».'),
+        f('text', $K . 'eyebrow', 'Надзаголовок'),
+        f('textarea', $K . 'title', 'Заголовок', '', ['rows' => 2, 'required' => true]),
+        f('textarea', $K . 'text', 'Описание', '', ['rows' => 3]),
+        f('text', $K . 'buttonLabel', 'Надпись на кнопке', '', ['required' => true]),
+        f('text', $K . 'emailSubject', 'Тема письма', 'Подставляется в почтовую программу после нажатия кнопки'),
+    ]];
+
     $c = 'company.json#';
     $S['company'] = ['title' => 'Компания и контакты', 'group' => 'Общее', 'url' => '/politika.html', 'fields' => [
         head('Название', 'Логотип в шапке и подвале, заголовок вкладки юр. страниц, копирайт'),
@@ -402,7 +492,8 @@ function admin_sections(): array
 
     // Порядок в меню админки — как разделы идут на страницах
     $order = ['hero', 'modules', 'principle', 'greenhouse', 'robotics', 'frame', 'specs', 'calc', 'steps', 'documents', 'lead', 'menu', 'seo',
-        'robotsPage', 'programs', 'robot', 'audience', 'gardens', 'company', 'thanks'];
+        'robotsPage', 'programs', 'robot', 'audience', 'gardens',
+        'investorIntro', 'investorEconomy', 'investorCosts', 'investorSolution', 'investorContact', 'company', 'thanks'];
     return array_replace(array_flip($order), $S);
 }
 

@@ -17,6 +17,44 @@ $tons = static function (float $value): string {
     return rtrim(rtrim(number_format($value, 1, ',', ' '), '0'), ',');
 };
 $yearsWord = static fn(int $n): string => ($n % 10 === 1 && $n % 100 !== 11 ? 'год' : (($n % 10 >= 2 && $n % 10 <= 4 && ($n % 100 < 12 || $n % 100 > 14)) ? 'года' : 'лет'));
+$area = (string)$economy['areaLabel'];
+$areaSquareMeters = $area;
+if (preg_match('~^\s*([\d\s,.]+)\s*га\s*$~u', $area, $areaMatch)) {
+    $hectares = (float)str_replace([" ", "\u{00A0}", ','], ['', '', '.'], $areaMatch[1]);
+    $areaSquareMeters = number_format($hectares * 10000, 0, ',', ' ') . ' м²';
+}
+$costCount = count($economy['annualCosts']);
+$cropCount = count($economy['models']);
+$cropWord = ($cropCount % 10 === 1 && $cropCount % 100 !== 11) ? 'культура' : ((in_array($cropCount % 10, [2, 3, 4], true) && ($cropCount % 100 < 12 || $cropCount % 100 > 14)) ? 'культуры' : 'культур');
+$metrics = [
+    '{area}' => $area,
+    '{area_m2}' => $areaSquareMeters,
+    '{trees}' => number_format((int)$economy['treesPerCrop'], 0, ',', ' '),
+    '{capex}' => $millions((int)$economy['initialInvestmentRub']),
+    '{opex}' => $millions($annualTotal),
+    '{cost_items}' => $costCount . ' ' . ($costCount === 1 ? 'статье' : 'статьям'),
+    '{crops}' => $cropCount . ' ' . $cropWord,
+];
+$dynamicText = static fn(string $text): string => strtr($text, $metrics);
+$projectTitle = preg_replace('~\d[\d\s,.]*\s*(?:га|м²)~u', '{area}', $project['title'], 1);
+$costsTitle = preg_replace('~\d[\d\s,.]*\s*млн\s*₽~u', '{opex} млн ₽', $costs['title'], 1);
+$costsTitle = preg_replace('~по\s+(?:\d+|[а-яё]+)\s+стать(?:е|ям|и|ёй)~ui', 'по {cost_items}', $costsTitle, 1);
+$factValue = static function (array $fact) use ($dynamicText): string {
+    $value = (string)$fact['value'];
+    $label = mb_strtolower((string)$fact['label']);
+    if (preg_match('~\d[\d\s,.]*\s*м²~u', $value)) {
+        $value = preg_replace('~\d[\d\s,.]*\s*м²~u', '{area_m2}', $value, 1);
+    } elseif (str_contains($label, 'дерев') && preg_match('~\d(?:[\d\s,.]*\d)?~u', $value)) {
+        $value = preg_replace('~\d(?:[\d\s,.]*\d)?~u', '{trees}', $value, 1);
+    } elseif (str_contains($label, 'capex') || str_contains(mb_strtolower($value), 'капитальн')) {
+        $value = preg_replace('~\d[\d\s,.]*\s*млн\s*₽~u', '{capex} млн ₽', $value, 1);
+    } elseif (str_contains($label, 'opex') || str_contains(mb_strtolower($value), 'операционн')) {
+        $value = preg_replace('~\d[\d\s,.]*\s*млн\s*₽~u', '{opex} млн ₽', $value, 1);
+    } elseif (preg_match('~\d+\s+культур(?:а|ы)?~u', $value)) {
+        $value = preg_replace('~\d+\s+культур(?:а|ы)?~u', '{crops}', $value, 1);
+    }
+    return $dynamicText($value);
+};
 ?>
   <div class="container investor">
     <div class="investor__intro">
@@ -32,11 +70,11 @@ $yearsWord = static fn(int $n): string => ($n % 10 === 1 && $n % 100 !== 11 ? '�
     <section class="investor__section" aria-labelledby="investor-scenarios">
       <div class="investor__heading">
         <p class="eyebrow"><?= esc($project['eyebrow']) ?></p>
-        <h2 id="investor-scenarios"><?= esc($project['title']) ?></h2>
+        <h2 id="investor-scenarios"><?= esc($dynamicText($projectTitle)) ?></h2>
       </div>
       <div class="investor__facts">
 <?php foreach ($project['facts'] as $fact): ?>
-        <div><strong><?= esc($fact['value']) ?></strong><span><?= esc($fact['label']) ?></span></div>
+        <div><strong><?= esc($factValue($fact)) ?></strong><span><?= esc($fact['label']) ?></span></div>
 <?php endforeach ?>
       </div>
 <?php if ($project['note'] !== ''): ?>
@@ -46,17 +84,36 @@ $yearsWord = static fn(int $n): string => ($n % 10 === 1 && $n % 100 !== 11 ? '�
 
 <?php foreach ($economy['models'] as $modelIndex => $model):
     $runningTotal = 0;
+    $paybackYear = null;
     $years = $model['years'];
     $deduction = (int)$model['deductionPercent'] / 100;
     $weightKg = (int)$model['weightGrams'] / 1000;
     $weightLabel = $model['weightGrams'] >= 500 ? $tons($weightKg) . ' кг' : number_format((int)$model['weightGrams'], 0, ',', ' ') . ' г';
-    $highlightFruitCount = (int)$years[(int)$model['highlightYear'] - 1]['fruitPerTree'];
-    $highlightRevenue = $highlightFruitCount * (int)$economy['treesPerCrop'] * $weightKg * (1 - $deduction) * (int)$model['priceRubPerKg'];
+    $calculatedYears = [];
+    foreach ($years as $index => $row) {
+        $year = $index + 1;
+        $fruitCount = (int)$row['fruitPerTree'];
+        $grossTons = $fruitCount * (int)$economy['treesPerCrop'] * $weightKg / 1000;
+        $accountedTons = $grossTons * (1 - $deduction);
+        $revenue = $accountedTons * 1000 * (int)$model['priceRubPerKg'];
+        $yearCosts = $annualTotal + ($year === 1 ? (int)$economy['initialInvestmentRub'] : 0) + (int)($row['extraCostRub'] ?? 0);
+        $result = $revenue - $yearCosts;
+        $runningTotal += $result;
+        if ($paybackYear === null && $runningTotal >= 0) $paybackYear = $year;
+        $calculatedYears[] = compact('year', 'fruitCount', 'grossTons', 'accountedTons', 'revenue', 'yearCosts', 'result', 'runningTotal');
+    }
+    $highlightRevenue = $calculatedYears[(int)$model['highlightYear'] - 1]['revenue'];
+    $horizon = $paybackYear === null ? 'более ' . count($years) . ' ' . $yearsWord(count($years)) : $paybackYear . ' ' . $yearsWord($paybackYear);
+    $modelNote = (string)($model['note'] ?? '');
+    $paybackNote = $paybackYear === null
+        ? 'По учтённым затратам окупаемость за ' . count($years) . ' ' . $yearsWord(count($years)) . ' не достигнута.'
+        : 'По учтённым затратам окупаемость наступает в ' . $paybackYear . '-й год.';
+    $modelNote = preg_replace('~Точка безубыточности на [^.]+\.~u', $paybackNote, $modelNote, 1);
 ?>
     <section class="investor__section investor__scenario" aria-labelledby="investor-crop-<?= $modelIndex + 1 ?>">
       <div class="investor__scenario-head">
         <div>
-          <p class="eyebrow">Экономика выращивания · <?= count($years) ?> <?= $yearsWord(count($years)) ?></p>
+          <p class="eyebrow">Горизонт инвестирования · <?= $horizon ?></p>
           <h2 id="investor-crop-<?= $modelIndex + 1 ?>"><?= esc($model['name']) ?></h2>
         </div>
         <div class="investor__scenario-summary">
@@ -74,16 +131,16 @@ $yearsWord = static fn(int $n): string => ($n % 10 === 1 && $n % 100 !== 11 ? '�
 <?php endforeach ?>
           </tr></thead>
           <tbody>
-<?php foreach ($years as $index => $row):
-    $year = $index + 1;
-    $fruitCount = (int)$row['fruitPerTree'];
-    $grossTons = $fruitCount * (int)$economy['treesPerCrop'] * $weightKg / 1000;
-    $accountedTons = $grossTons * (1 - $deduction);
-    $revenue = $accountedTons * 1000 * (int)$model['priceRubPerKg'];
-    $yearCosts = $annualTotal + ($year === 1 ? (int)$economy['initialInvestmentRub'] : 0) + (int)($row['extraCostRub'] ?? 0);
-    $result = $revenue - $yearCosts;
-    $runningTotal += $result;
-?>
+<?php foreach ($calculatedYears as [
+    'year' => $year,
+    'fruitCount' => $fruitCount,
+    'grossTons' => $grossTons,
+    'accountedTons' => $accountedTons,
+    'revenue' => $revenue,
+    'yearCosts' => $yearCosts,
+    'result' => $result,
+    'runningTotal' => $runningTotal,
+]): ?>
             <tr>
               <th scope="row"><?= $year ?></th>
               <td><?= number_format($fruitCount, 0, ',', ' ') ?></td>
@@ -98,14 +155,14 @@ $yearsWord = static fn(int $n): string => ($n % 10 === 1 && $n % 100 !== 11 ? '�
           </tbody>
         </table>
       </div>
-<?php if (($model['note'] ?? '') !== ''): ?>
-      <p class="investor__table-note"><?= esc($model['note']) ?></p>
+<?php if ($modelNote !== ''): ?>
+      <p class="investor__table-note"><?= esc($modelNote) ?></p>
 <?php endif ?>
     </section>
 <?php endforeach ?>
 
     <section class="investor__section investor__section--split" aria-labelledby="investor-costs">
-      <div class="investor__heading"><p class="eyebrow"><?= esc($costs['eyebrow']) ?></p><h2 id="investor-costs"><?= esc($costs['title']) ?></h2></div>
+      <div class="investor__heading"><p class="eyebrow"><?= esc($costs['eyebrow']) ?></p><h2 id="investor-costs"><?= esc($dynamicText($costsTitle)) ?></h2></div>
       <div class="investor__copy">
         <ul class="investor__cost-list">
 <?php foreach ($economy['annualCosts'] as $cost): ?>

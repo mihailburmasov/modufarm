@@ -375,11 +375,11 @@ function admin_sections(): array
         f('textarea', $i . 'intro.title', 'Главный заголовок', '', ['required' => true, 'rows' => 2]),
         f('textarea', $i . 'intro.lead', 'Вступительный текст', '', ['rows' => 3]),
         f('text', $i . 'intro.actionLabel', 'Кнопка к таблицам', 'Ведёт к разделу с параметрами', ['required' => true]),
-        head('Параметры проекта', 'Карточки можно добавлять, удалять и переставлять. Если меняете цифры расчёта, проверьте и подписи здесь.'),
+        head('Параметры проекта', 'Карточки можно добавлять, удалять и переставлять. Площадь, число деревьев и суммы в крупных строках берутся из расчёта; текст пояснений проверьте после изменения модели.'),
         f('text', $i . 'project.eyebrow', 'Надзаголовок'),
-        f('textarea', $i . 'project.title', 'Заголовок', '', ['required' => true, 'rows' => 2]),
+        f('textarea', $i . 'project.title', 'Заголовок', 'Для подстановки текущей площади используйте {area}', ['required' => true, 'rows' => 2]),
         f('items', $i . 'project.facts', 'Карточки с цифрами', '', ['itemName' => 'Карточка', 'item' => [
-            k('text', 'value', 'Крупная строка', '', ['required' => true]),
+            k('text', 'value', 'Крупная строка', 'Для чисел из расчёта: {area_m2}, {trees}, {capex}, {opex}, {crops}', ['required' => true]),
             k('text', 'label', 'Пояснение', '', ['required' => true]),
         ]]),
         f('textarea', $i . 'project.note', 'Текст под карточками', '', ['rows' => 3]),
@@ -397,7 +397,7 @@ function admin_sections(): array
             k('number', 'weightGrams', 'Масса одного плода, г', '', ['required' => true, 'min' => 1, 'max' => 1000000]),
             k('number', 'priceRubPerKg', 'Цена реализации, ₽/кг', '', ['required' => true, 'min' => 0, 'max' => 1000000]),
             k('number', 'deductionPercent', 'Доля урожая вне расчёта выручки, %', 'Например, 10 означает расчёт выручки по 90% урожая', ['required' => true, 'min' => 0, 'max' => 100]),
-            k('number', 'highlightYear', 'Год в крупной плашке', 'Номер года из списка ниже', ['required' => true, 'min' => 1, 'max' => 30]),
+            k('number', 'highlightYear', 'Год в крупной плашке', 'Год выручки в плашке; горизонт инвестирования считается отдельно по накопленному результату', ['required' => true, 'min' => 1, 'max' => 30]),
             k('items', 'years', 'Годы', 'Порядок карточек задаёт номера годов', ['itemName' => 'Год', 'collapsed' => true, 'item' => [
                 k('number', 'fruitPerTree', 'Плодов с дерева', '', ['required' => true, 'min' => 0, 'max' => 1000000]),
                 k('number', 'extraCostRub', 'Дополнительные затраты в этом году, ₽', 'Пусто — нет дополнительных затрат', ['min' => 0, 'max' => 1000000000000]),
@@ -423,7 +423,7 @@ function admin_sections(): array
             k('number', 'amountRub', 'Сумма за год, ₽', '', ['required' => true, 'min' => 0, 'max' => 1000000000000]),
         ]]),
         f('text', $C . 'eyebrow', 'Надзаголовок'),
-        f('textarea', $C . 'title', 'Заголовок раздела', 'Проверьте сумму и число статей после правки расходов', ['rows' => 2, 'required' => true]),
+        f('textarea', $C . 'title', 'Заголовок раздела', 'Для подстановки суммы и числа статей используйте {opex} и {cost_items}', ['rows' => 2, 'required' => true]),
         f('textarea', $C . 'description', 'Как считается денежный результат', '', ['rows' => 4]),
         f('textarea', $C . 'fine', 'Что не входит в расчёт', '', ['rows' => 4]),
     ]];
